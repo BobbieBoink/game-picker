@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Game Picker Pro</title>
+  <style>
+    /* --- Design Tokens & Cyber-Slate Theme --- */
+    :root {
+      --bg-base: #070b14;
+      --bg-card: rgba(15, 23, 42, 0.78);
+      --bg-surface: rgba(30, 41, 59, 0.65);
+      --bg-surface-hover: rgba(51, 65, 85, 0.7);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-glow: rgba(56, 189, 248, 0.45);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-green: #22c55e;
+      --accent-green-dark: #15803d;
+      --accent-gold: #fde047;
+      --accent-red: #ef4444;
+
+      /* Console Badge Colors */
+      --sys-snes-bg: rgba(168, 85, 247, 0.18);
+      --sys-snes-fg: #d8b4fe;
+      --sys-snes-bd: rgba(168, 85, 247, 0.45);
+
+      --sys-gba-bg: rgba(99, 102, 241, 0.18);
+      --sys-gba-fg: #a5b4fc;
+      --sys-gba-bd: rgba(99, 102, 241, 0.45);
+
+      --sys-n64-bg: rgba(34, 197, 94, 0.18);
+      --sys-n64-fg: #86efac;
+      --sys-n64-bd: rgba(34, 197, 94, 0.45);
+
+      --sys-ps1-bg: rgba(59, 130, 246, 0.18);
+      --sys-ps1-fg: #93c5fd;
+      --sys-ps1-bd: rgba(59, 130, 246, 0.45);
+
+      --sys-pc-bg: rgba(6, 182, 212, 0.18);
+      --sys-pc-fg: #67e8f9;
+      --sys-pc-bd: rgba(6, 182, 212, 0.45);
+
+      --sys-switch-bg: rgba(239, 68, 68, 0.18);
+      --sys-switch-fg: #fca5a5;
+      --sys-switch-bd: rgba(239, 68, 68, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px 12px 36px;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse at 50% 12%, rgba(20, 32, 66, 0.62), transparent 48%),
+        radial-gradient(ellipse at 12% 78%, rgba(37, 99, 235, 0.20), transparent 34%),
+        radial-gradient(ellipse at 88% 30%, rgba(147, 51, 234, 0.22), transparent 36%),
+        linear-gradient(145deg, #030712 0%, #080d20 48%, #100824 100%);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* --- New Neon Gaming Hub Background --- */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 105%, rgba(14, 165, 233, 0.15), transparent 52%),
+        radial-gradient(ellipse at 80% 15%, rgba(124, 58, 237, 0.17), transparent 42%);
+    }
+    .orb {
+      position: absolute;
+      width: 48vw;
+      height: 48vw;
+      max-width: 620px;
+      max-height: 620px;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.28;
+      animation: hubDrift 28s ease-in-out infinite alternate;
+    }
+    .orb-cyan { top: 8%; left: -20%; background: #0284c7; }
+    .orb-violet { top: 18%; right: -20%; background: #7e22ce; animation-delay: -8s; }
+    .orb-emerald { bottom: -28%; left: 28%; background: #0e7490; animation-delay: -14s; }
+    .orb-indigo { bottom: 4%; right: 4%; background: #4338ca; animation-delay: -4s; }
+    @keyframes hubDrift {
+      from { transform: translate3d(-2vw, 0, 0) scale(.92); }
+      to { transform: translate3d(3vw, -2vh, 0) scale(1.08); }
+    }
+    .synth-grid-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: .52;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, .045) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: linear-gradient(to bottom, black, transparent 88%);
+      -webkit-mask-image: linear-gradient(to bottom, black, transparent 88%);
+    }
+    .synth-horizon-glow {
+      position: absolute;
+      left: 50%;
+      top: 30%;
+      width: 100vw;
+      height: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, transparent, rgba(56,189,248,.7), rgba(168,85,247,.7), transparent);
+      box-shadow: 0 0 35px 10px rgba(56,189,248,.09);
+    }
+    .synth-grid { display: none; }
+    .crt-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 42%, rgba(1, 4, 15, .76) 100%);
+    }
+    body.reduce-motion .orb { animation: none; }
+    @media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: .55;
+    }
+
+    /* Gaming Hub panels */
+    .hub-section {
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px solid rgba(99, 102, 241, .28);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(9, 16, 37, .88), rgba(17, 12, 39, .82));
+      box-shadow: 0 10px 30px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.035);
+    }
+    .hub-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+    .hub-heading h2 { margin:0; font-size:15px; letter-spacing:.02em; color:#e0e7ff; }
+    .hub-subtitle { color:var(--text-muted); font-size:11px; margin:3px 0 10px; }
+    .hub-btn {
+      border:1px solid rgba(56,189,248,.35); border-radius:9px; padding:7px 10px;
+      color:#bae6fd; background:rgba(14,165,233,.12); font-size:12px; font-weight:700; cursor:pointer;
+    }
+    .hub-btn:hover { background:rgba(14,165,233,.22); }
+    .hub-controls { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+    .hub-controls select { flex:1; min-width:130px; }
+    .hub-result { margin-top:10px; padding:12px; border:1px solid rgba(56,189,248,.28); border-radius:12px; background:rgba(3,7,18,.58); }
+    .hub-result strong { display:block; color:#7dd3fc; font-size:16px; margin-bottom:4px; }
+    .calendar-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:9px; }
+    .calendar-month { font-size:13px; font-weight:800; color:#e0e7ff; }
+    .calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+    .calendar-day-name { text-align:center; color:#94a3b8; font-size:9px; font-weight:800; padding:3px 0; }
+    .calendar-day { min-height:34px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:2px; border-radius:7px; background:rgba(15,23,42,.62); border:1px solid rgba(148,163,184,.08); color:#cbd5e1; font-size:11px; }
+    .calendar-day.empty { background:transparent; border-color:transparent; }
+    .calendar-day.today { border-color:rgba(56,189,248,.75); color:#fff; }
+    .calendar-day.active { background:rgba(34,197,94,.16); border-color:rgba(34,197,94,.42); color:#bbf7d0; }
+    .calendar-dot { width:4px; height:4px; border-radius:50%; background:#4ade80; }
+    .calendar-detail { margin-top:9px; color:#cbd5e1; font-size:11px; line-height:1.5; }
+    .leaderboard-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .leader-card { padding:10px; border-radius:11px; background:rgba(3,7,18,.55); border:1px solid rgba(99,102,241,.2); min-width:0; }
+    .leader-label { color:#94a3b8; text-transform:uppercase; letter-spacing:.06em; font-size:9px; font-weight:800; }
+    .leader-value { color:#c4b5fd; font-size:19px; font-weight:900; margin-top:4px; overflow-wrap:anywhere; }
+    .leader-list { list-style:none; padding:0; margin:9px 0 0; display:flex; flex-direction:column; gap:6px; }
+    .leader-list li { display:flex; justify-content:space-between; gap:8px; color:#dbeafe; font-size:11px; }
+    .leader-list li span:last-child { color:#7dd3fc; font-weight:800; white-space:nowrap; }
+
+    /* Confetti Canvas */
+    #confetti {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Main Glassmorphism App Shell */
+    .neon-sign-wrap {
+      position: relative;
+      z-index: 2;
+      margin: 2px 0 14px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .neon-sign {
+      display: inline-block;
+      padding: 6px 20px;
+      font-size: clamp(24px, 6vw, 38px);
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #f0f9ff;
+      text-shadow:
+        0 0 6px #fff,
+        0 0 14px #38bdf8,
+        0 0 28px #0284c7,
+        0 0 48px rgba(168, 85, 247, 0.85);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      border-radius: 14px;
+      background: rgba(7, 11, 20, 0.45);
+      box-shadow:
+        0 0 16px rgba(56, 189, 248, 0.35),
+        inset 0 0 14px rgba(56, 189, 248, 0.2);
+      animation: neonPulse 4.5s ease-in-out infinite;
+    }
+
+    @keyframes neonPulse {
+      0%, 100% {
+        opacity: 1;
+        text-shadow:
+          0 0 6px #fff,
+          0 0 14px #38bdf8,
+          0 0 28px #0284c7,
+          0 0 48px rgba(168, 85, 247, 0.85);
+      }
+      92% {
+        opacity: 0.98;
+      }
+      93% {
+        opacity: 0.72;
+      }
+      94% {
+        opacity: 1;
+      }
+      96% {
+        opacity: 0.84;
+      }
+      97% {
+        opacity: 1;
+      }
+    }
+
+    body.reduce-motion .neon-sign {
+      animation: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .neon-sign {
+        animation: none;
+      }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 520px;
+      background: rgba(11, 18, 32, 0.84);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.68),
+        0 0 0 1px rgba(56, 189, 248, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #f8fafc, #7dd3fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--bg-surface);
+      color: #e2e8f0;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .icon-btn:hover { background: var(--bg-surface-hover); border-color: rgba(148, 163, 184, 0.3); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.primary {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+
+    /* Compact Stat Bar */
+    .stat-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: rgba(7, 11, 20, 0.55);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-value.ready { color: #4ade80; }
+    .stat-value.played { color: #a5b4fc; }
+    .stat-value.total { color: #38bdf8; }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Interactive Slot / Roulette Stage */
+    .stage {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(7, 11, 20, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 18px;
+      padding: 20px 16px;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(255, 255, 255, 0.015) 3px,
+        rgba(255, 255, 255, 0.015) 4px
+      );
+      pointer-events: none;
+    }
+
+    .stage.spinning {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.28), inset 0 0 24px rgba(56, 189, 248, 0.08);
+    }
+
+    .stage.winner {
+      border-color: var(--accent-green);
+      box-shadow: 0 0 28px rgba(34, 197, 94, 0.38), inset 0 0 24px rgba(34, 197, 94, 0.12);
+      transform: scale(1.015);
+    }
+
+    .stage-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stage-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    .stage.winner .stage-title {
+      color: var(--accent-gold);
+      text-shadow: 0 0 14px rgba(253, 224, 71, 0.35);
+    }
+
+    .stage-meta {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Spin Button */
+    .btn-spin {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 55%, #15803d 100%);
+      color: #052e16;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow:
+        0 6px 20px rgba(34, 197, 94, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.2s ease;
+      margin-bottom: 14px;
+    }
+
+    .btn-spin:hover:not(:disabled) {
+      filter: brightness(1.07);
+      box-shadow: 0 8px 26px rgba(34, 197, 94, 0.44);
+    }
+    .btn-spin:active:not(:disabled) { transform: scale(0.98); }
+    .btn-spin:disabled { opacity: 0.65; cursor: not-allowed; filter: grayscale(0.2); }
+
+    /* Collapsible Add Game Panel */
+    .add-drawer {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.28s ease, opacity 0.22s ease, margin-bottom 0.28s ease;
+      margin-bottom: 0;
+    }
+
+    .add-drawer.open {
+      max-height: 200px;
+      opacity: 1;
+      margin-bottom: 14px;
+    }
+
+    .add-panel {
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"], select {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .input-flex { flex: 1; min-width: 0; }
+
+    .btn-add-submit {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #082f49;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.08s ease, filter 0.15s ease;
+    }
+    .btn-add-submit:hover { filter: brightness(1.08); }
+    .btn-add-submit:active { transform: scale(0.96); }
+
+    /* Horizontally Scrollable Filter Chips */
+    .filter-chips {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .filter-chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover { color: var(--text-main); border-color: rgba(148, 163, 184, 0.35); }
+    .chip.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+    }
+
+    .chip-count {
+      background: rgba(255, 255, 255, 0.09);
+      color: inherit;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    /* Search & Toggle Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding-left: 34px;
+      padding-top: 9px;
+      padding-bottom: 9px;
+      font-size: 13px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .toggle-pill input {
+      accent-color: var(--accent-green);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    /* Color-Coded Console Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+    .badge-SNES { background: var(--sys-snes-bg); color: var(--sys-snes-fg); border-color: var(--sys-snes-bd); }
+    .badge-GBA { background: var(--sys-gba-bg); color: var(--sys-gba-fg); border-color: var(--sys-gba-bd); }
+    .badge-N64 { background: var(--sys-n64-bg); color: var(--sys-n64-fg); border-color: var(--sys-n64-bd); }
+    .badge-PS1 { background: var(--sys-ps1-bg); color: var(--sys-ps1-fg); border-color: var(--sys-ps1-bd); }
+    .badge-PC { background: var(--sys-pc-bg); color: var(--sys-pc-fg); border-color: var(--sys-pc-bd); }
+    .badge-Switch { background: var(--sys-switch-bg); color: var(--sys-switch-fg); border-color: var(--sys-switch-bd); }
+
+    /* Game List */
+    .game-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 300px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 2px;
+    }
+
+    .game-list::-webkit-scrollbar { width: 5px; }
+    .game-list::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+    }
+
+    .game-item {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .game-item:hover {
+      background: rgba(30, 41, 59, 0.85);
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .game-item.played {
+      opacity: 0.52;
+    }
+
+    .game-item.played .game-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .game-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .game-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .game-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .btn-row {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .btn-row:active { transform: scale(0.92); }
+
+    .btn-check {
+      background: rgba(51, 65, 85, 0.7);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.2);
+    }
+    .btn-check.done {
+      background: rgba(34, 197, 94, 0.22);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .btn-del {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+    .btn-del:hover { background: rgba(239, 68, 68, 0.28); }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+      background: rgba(7, 11, 20, 0.4);
+      border: 1px dashed var(--border-subtle);
+      border-radius: 12px;
+    }
+
+    /* Recent Picks History */
+    .history {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .history-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .history-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(7, 11, 20, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 4px 10px 4px 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+      max-width: 100%;
+    }
+
+    .history-pill .badge {
+      padding: 2px 6px;
+      font-size: 9px;
+      border-radius: 999px;
+    }
+
+    .history-pill span.h-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 140px;
+    }
+
+    /* Footer Backup Tools */
+    .footer-tools {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .btn-util {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.8);
+      color: #cbd5e1;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-util:hover {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    /* Smooth Toast Notifications */
+    #toastContainer {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 360px);
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--text-main);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      animation: toastIn 0.22s ease forwards;
+    }
+
+    .toast.success { border-color: rgba(34, 197, 94, 0.55); color: #bbf7d0; }
+    .toast.error { border-color: rgba(239, 68, 68, 0.55); color: #fecaca; }
+    .toast.out { animation: toastOut 0.2s ease forwards; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(8px) scale(0.96); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Dynamic Background Layers -->
+  <div class="bg-layer" aria-hidden="true">
+    <div class="orb orb-cyan"></div>
+    <div class="orb orb-violet"></div>
+    <div class="orb orb-emerald"></div>
+    <div class="orb orb-indigo"></div>
+  </div>
+  <div class="synth-grid-wrap" aria-hidden="true">
+    <div class="synth-horizon-glow"></div>
+    <div class="synth-grid"></div>
+  </div>
+  <div class="crt-vignette" aria-hidden="true"></div>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <canvas id="confetti"></canvas>
+  <div id="toastContainer"></div>
+
+  <div class="neon-sign-wrap" aria-hidden="true">
+    <div class="neon-sign">Game Picker</div>
+  </div>
+
+  <main class="app-shell">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">🎲</div>
+        <div>
+          <h1>Game Picker Pro</h1>
+          <small>Arcade Backlog Spinner</small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="toggleAddBtn" class="icon-btn primary" onclick="toggleAddDrawer()" title="Add a game">
+          <span>＋</span> Add
+        </button>
+        <button id="motionBtn" class="icon-btn" onclick="toggleMotion()" title="Toggle background motion">
+          ✨
+        </button>
+        <button id="soundBtn" class="icon-btn" onclick="toggleSound()" title="Toggle sound effects">
+          🔊
+        </button>
+      </div>
+    </header>
+<!-- Account Panel -->
+<section id="accountPanel" style="padding:15px; text-align:center;">
+       
+  <button type="button" onclick="var f=document.getElementById('accountForm'); f.style.display=f.style.display==='none'?'block':'none';"
+style="padding:12px 24px; border-radius:10px; background:#00e5ff; color:#111; font-weight:bold; border:none; font-size:16px;">
+👤 Account / Login
+       </button>
+
+    <div id="accountForm" style="display:none; padding:15px;">
+        <input id="authEmail" type="email" 
+            placeholder="Email address"
+            style="padding:12px; margin:5px; width:80%;">
+
+        <input id="authPassword" type="password" 
+            placeholder="Password"
+            style="padding:12px; margin:5px; width:80%;">
+
+        <br>
+
+        <button onclick="signIn()">Login</button>
+        <button onclick="signUp()">Create Account</button>
+        <button onclick="signOut()">Sign Out</button>
+
+        <p id="accountStatus"></p>
+    </div>
+</section>
+    <!-- Compact Stat Bar -->
+    <section class="stat-bar" aria-label="Library stats">
+      <div class="stat-card">
+        <div id="statReady" class="stat-value ready">0</div>
+        <div class="stat-label">Ready</div>
+      </div>
+      <div class="stat-card">
+        <div id="statPlayed" class="stat-value played">0</div>
+        <div class="stat-label">Played</div>
+      </div>
+      <div class="stat-card">
+        <div id="statTotal" class="stat-value total">0</div>
+        <div class="stat-label">Total</div>
+      </div>
+    </section>
+
+    <!-- Slot / Winner Stage -->
+    <section id="stage" class="stage" aria-live="polite"><section id="stage" class="stage" aria-live="polite">
+      <div id="stageLabel" class="stage-label">Ready to roll</div>
+      <div id="stageTitle" class="stage-title">Tap "Spin &amp; Pick!"</div>
+      <div id="stageMeta" class="stage-meta"></div>
+    </section>
+
+    <button id="pickBtn" class="btn-spin" onclick="spinPick()">
+      🎰 Spin &amp; Pick!
+    </button>
+
+    <!-- Collapsible Add Game Form -->
+    <section id="addDrawer" class="add-drawer">
+      <div class="add-panel">
+        <div class="add-row">
+          <input id="gameInput" class="input-flex" type="text" placeholder="Enter game title..." onkeydown="if(event.key==='Enter') addGame()">
+        </div>
+        <div class="add-row">
+          <select id="sysInput" class="input-flex">
+            <option value="SNES">SNES</option>
+            <option value="GBA">GBA</option>
+            <option value="N64">N64</option>
+            <option value="PS1">PS1</option>
+            <option value="PC">PC</option>
+            <option value="Switch">Switch</option>
+          </select>
+          <button class="btn-add-submit" onclick="addGame()">Save Game</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- System Filter Chips -->
+    <nav id="filterChips" class="filter-chips" aria-label="Filter by system"></nav>
+
+    <!-- Search & Skip Played Toolbar -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="text" placeholder="Search games..." oninput="renderList()">
+      </div>
+      <label class="toggle-pill">
+        <input type="checkbox" id="skipPlayed" checked onchange="renderList()">
+        Skip played
+      </label>
+    </div>
+
+    <!-- Game List -->
+    <ul id="gameList" class="game-list"></ul>
+
+    <!-- Recent Picks History -->
+    <section id="historyBox" class="history" style="display:none;">
+      <div class="history-label">
+        <span>Recent Picks</span>
+      </div>
+      <div id="historyItems" class="history-list"></div>
+    </section>
+
+    <!-- Gaming Night Mode -->
+    <section class="hub-section" id="nightModeSection">
+      <div class="hub-heading"><h2>🌙 Gaming Night Mode</h2><span class="badge badge-PC">Quick pick</span></div>
+      <p class="hub-subtitle">Tell us how much time you have and get a game suggestion from your library.</p>
+      <div class="hub-controls">
+        <select id="nightTime"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="60">1 hour</option><option value="120">2+ hours</option></select>
+        <button class="hub-btn" onclick="runNightMode()">Find my game ✨</button>
+      </div>
+      <div id="nightResult" class="hub-result" aria-live="polite"><span class="hub-subtitle">Your next gaming session will appear here.</span></div>
+    </section>
+
+    <!-- Gaming Calendar -->
+    <section class="hub-section" id="gamingCalendarSection">
+      <div class="hub-heading"><h2>📅 Gaming Calendar</h2></div>
+      <p class="hub-subtitle">Your play history, day by day. Mark a game as played to add it to the calendar.</p>
+      <div class="calendar-top">
+        <button class="hub-btn" onclick="changeCalendarMonth(-1)" aria-label="Previous month">‹</button>
+        <span id="calendarMonth" class="calendar-month"></span>
+        <button class="hub-btn" onclick="changeCalendarMonth(1)" aria-label="Next month">›</button>
+      </div>
+      <div id="calendarGrid" class="calendar-grid"></div>
+      <div id="calendarDetail" class="calendar-detail">Select a day to see your gaming activity.</div>
+    </section>
+
+    <!-- Personal Leaderboards -->
+    <section class="hub-section" id="leaderboardSection">
+      <div class="hub-heading"><h2>🏆 Personal Leaderboards</h2></div>
+      <p class="hub-subtitle">Your personal gaming records, based on sessions logged in this app.</p>
+      <div id="leaderboardStats" class="leaderboard-grid"></div>
+      <ul id="leaderboardGames" class="leader-list"></ul>
+    </section>
+
+    <!-- Backup Footer -->
+    <footer class="footer-tools">
+      <button class="btn-util" onclick="exportGames()">⬇ Export JSON</button>
+      <button class="btn-util" onclick="document.getElementById('importFile').click()">⬆ Import JSON</button>
+      <input id="importFile" type="file" accept=".json" style="display:none" onchange="importGames(event)">
+    </footer>
+  </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // SUPABASE CONNECTION
+const SUPABASE_URL = 'https://hzdkmnjidebejqewnzli.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_MjZb0x_Hvy9wr_JTpd0FEg_TJA1NcX1';
+
+const supabaseClient = window.supabase
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+    : null;
+
+let currentUser = null;
+let cloudSaveTimer = null;
+let authReady = false;
+    const STORAGE_KEY = 'myGamesV2';
+    const HISTORY_KEY = 'myGamesHistoryV1';
+    const SYSTEMS = ['SNES', 'GBA', 'N64', 'PS1', 'PC', 'Switch'];
+
+    let games = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
+      { title: "Super Mario World", sys: "SNES", played: false },
+      { title: "Pokemon Emerald", sys: "GBA", played: false },
+      { title: "The Legend of Zelda: Ocarina of Time", sys: "N64", played: false },
+      { title: "Magic: The Gathering Arena", sys: "PC", played: false }
+    ];
+    let history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+    const ACTIVITY_KEY = 'gamePickerActivityV1';
+    let activity = JSON.parse(localStorage.getItem(ACTIVITY_KEY)) || [];
+    function localDateKey(date = new Date()) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+    let calendarDate = new Date();
+    let selectedCalendarDay = localDateKey();
+    let activeFilter = 'ALL';
+    let soundOn = true;
+    let audioCtx = null;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function badgeClass(sys) {
+      return SYSTEMS.includes(sys) ? `badge-${sys}` : 'badge-PC';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('out');
+        setTimeout(() => el.remove(), 220);
+      }, 2400);
+    }
+
+    function playTone(freq, duration = 0.05, type = 'triangle', vol = 0.06) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = vol;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      const btn = document.getElementById('soundBtn');
+      btn.textContent = soundOn ? '🔊' : '🔇';
+      showToast(soundOn ? 'Sound enabled' : 'Sound muted');
+    }
+
+    /* --- Background Motion Toggle & Starfield Canvas --- */
+    let motionOn = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!motionOn) {
+      document.body.classList.add('reduce-motion');
+    }
+
+    function updateMotionBtn() {
+      const btn = document.getElementById('motionBtn');
+      if (!btn) return;
+      btn.textContent = motionOn ? '✨' : '⏸';
+      btn.style.opacity = motionOn ? '1' : '0.65';
+    }
+
+    function toggleMotion() {
+      motionOn = !motionOn;
+      document.body.classList.toggle('reduce-motion', !motionOn);
+      updateMotionBtn();
+      showToast(motionOn ? 'Background motion on' : 'Background motion paused');
+    }
+
+    function initStarfield() {
+      const canvas = document.getElementById('starfield');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+      const colors = ['#e0f2fe', '#7dd3fc', '#c4b5fd', '#86efac'];
+      const count = Math.min(75, Math.max(32, Math.floor((w * h) / 18000)));
+      const stars = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.6 + 0.4,
+        vy: Math.random() * 0.2 + 0.05,
+        vx: (Math.random() - 0.5) * 0.09,
+        alpha: Math.random() * 0.6 + 0.16,
+        twinkle: Math.random() * Math.PI * 2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let pointerX = 0;
+      let pointerY = 0;
+
+      window.addEventListener('pointermove', (e) => {
+        pointerX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 18;
+        pointerY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 12;
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      function renderStars() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          if (motionOn) {
+            s.y -= s.vy;
+            s.x += s.vx;
+            s.twinkle += 0.018;
+            if (s.y < -4) { s.y = h + 4; s.x = Math.random() * w; }
+            if (s.x < -4) s.x = w + 4;
+            if (s.x > w + 4) s.x = -4;
+          }
+          const parallaxX = motionOn ? pointerX * (s.r * 0.45) : 0;
+          const parallaxY = motionOn ? pointerY * (s.r * 0.45) : 0;
+          const drawX = (s.x + parallaxX + w) % w;
+          const drawY = (s.y + parallaxY + h) % h;
+          const a = s.alpha * (0.65 + 0.35 * Math.sin(s.twinkle));
+          ctx.globalAlpha = a;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(drawX, drawY, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(renderStars);
+      }
+
+      renderStars();
+    }
+
+    function toggleAddDrawer() {
+      const drawer = document.getElementById('addDrawer');
+      const isOpen = drawer.classList.toggle('open');
+      if (isOpen) {
+        setTimeout(() => document.getElementById('gameInput').focus(), 120);
+      }
+    }
+
+    function setFilter(sys) {
+      activeFilter = sys;
+      renderList();
+    }
+
+    function getFiltered(forSpin = false) {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const skipPlayed = document.getElementById('skipPlayed').checked;
+      return games.filter(g => {
+        if (activeFilter !== 'ALL' && g.sys !== activeFilter) return false;
+        if (query && !g.title.toLowerCase().includes(query)) return false;
+        if (forSpin && skipPlayed && g.played) return false;
+        return true;
+      });
+    }
+
+  function save() {
+    saveLocalOnly();
+    scheduleCloudSave();
+  }
+
+    function renderFilterChips() {
+      const container = document.getElementById('filterChips');
+      const counts = { ALL: games.length };
+      SYSTEMS.forEach(s => { counts[s] = 0; });
+      games.forEach(g => {
+        counts[g.sys] = (counts[g.sys] || 0) + 1;
+      });
+
+      const items = ['ALL', ...SYSTEMS];
+      container.innerHTML = items.map(sys => {
+        const label = sys === 'ALL' ? 'All' : sys;
+        const isActive = activeFilter === sys ? 'active' : '';
+        return `
+          <button class="chip ${isActive}" onclick="setFilter('${sys}')">
+            ${label} <span class="chip-count">${counts[sys] || 0}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderList() {
+      save();
+      renderFilterChips();
+
+      const total = games.length;
+      const playedCount = games.filter(g => g.played).length;
+      const readyCount = total - playedCount;
+
+      document.getElementById('statReady').textContent = readyCount;
+      document.getElementById('statPlayed').textContent = playedCount;
+      document.getElementById('statTotal').textContent = total;
+
+      const list = document.getElementById('gameList');
+      const visible = getFiltered(false);
+
+      if (visible.length === 0) {
+        list.innerHTML = `<li class="empty-state">No games match this filter. Tap <strong>+ Add</strong> to add one!</li>`;
+      } else {
+        list.innerHTML = visible.map(g => {
+          const realIndex = games.indexOf(g);
+          return `
+            <li class="game-item ${g.played ? 'played' : ''}">
+              <div class="game-info">
+                <span class="badge ${badgeClass(g.sys)}">${escapeHtml(g.sys)}</span>
+                <span class="game-title" title="${escapeHtml(g.title)}">${escapeHtml(g.title)}</span>
+              </div>
+              <div class="game-actions">
+                <button class="btn-row btn-check ${g.played ? 'done' : ''}" onclick="togglePlayed(${realIndex})" title="${g.played ? 'Mark unplayed' : 'Mark played'}">✓</button>
+                <button class="btn-row btn-del" onclick="removeGame(${realIndex})" title="Delete game">✕</button>
+              </div>
+            </li>
+          `;
+        }).join('');
+      }
+
+      const historyBox = document.getElementById('historyBox');
+      if (history.length > 0) {
+        historyBox.style.display = 'block';
+        document.getElementById('historyItems').innerHTML = history.map(h => `
+          <span class="history-pill">
+            <span class="badge ${badgeClass(h.sys)}">${escapeHtml(h.sys)}</span>
+            <span class="h-title" title="${escapeHtml(h.title)}">${escapeHtml(h.title)}</span>
+          </span>
+        `).join('');
+      } else {
+        historyBox.style.display = 'none';
+      }
+      renderGamingCalendar();
+      renderLeaderboards();
+    }
+
+    function addGame() {
+      const input = document.getElementById('gameInput');
+      const sys = document.getElementById('sysInput').value;
+      const title = input.value.trim();
+      if (!title) {
+        showToast('Enter a game title first', 'error');
+        return;
+      }
+      games.push({ title, sys, played: false });
+      input.value = '';
+      renderList();
+      showToast(`Added "${title}" (${sys})`, 'success');
+    }
+
+    function togglePlayed(index) {
+      games[index].played = !games[index].played;
+      const g = games[index];
+      if (g.played) {
+        activity.push({ title: g.title, sys: g.sys, date: localDateKey() });
+      }
+      renderList();
+      showToast(g.played ? `Marked "${g.title}" played` : `Moved "${g.title}" back to Ready`);
+    }
+
+    function removeGame(index) {
+      const removed = games.splice(index, 1)[0];
+      renderList();
+      if (removed) showToast(`Removed "${removed.title}"`);
+    }
+
+    function spinPick() {
+      const pool = getFiltered(true);
+      const stage = document.getElementById('stage');
+      const stageLabel = document.getElementById('stageLabel');
+      const stageTitle = document.getElementById('stageTitle');
+      const stageMeta = document.getElementById('stageMeta');
+      const btn = document.getElementById('pickBtn');
+
+      stage.classList.remove('winner');
+
+      if (pool.length === 0) {
+        stageLabel.textContent = 'Empty pool';
+        stageTitle.textContent = 'No unplayed games here!';
+        stageMeta.innerHTML = 'Try another filter or turn off "Skip played".';
+        showToast('No games available to spin', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      stage.classList.add('spinning');
+      stageLabel.textContent = 'Spinning...';
+
+      let ticks = 0;
+      const totalTicks = 18;
+
+      function step() {
+        const temp = pool[Math.floor(Math.random() * pool.length)];
+        stageTitle.textContent = temp.title;
+        stageMeta.innerHTML = `<span class="badge ${badgeClass(temp.sys)}">${escapeHtml(temp.sys)}</span>`;
+        playTone(250 + ticks * 19, 0.04);
+        ticks++;
+
+        if (ticks < totalTicks) {
+          const delay = 52 + Math.pow(ticks, 1.8) * 1.65;
+          setTimeout(step, delay);
+        } else {
+          const winner = pool[Math.floor(Math.random() * pool.length)];
+          stage.classList.remove('spinning');
+          stage.classList.add('winner');
+          stageLabel.textContent = '🏆 Tonights Pick';
+          stageTitle.textContent = winner.title;
+          stageMeta.innerHTML = `<span class="badge ${badgeClass(winner.sys)}">${escapeHtml(winner.sys)}</span><span>Ready to play</span>`;
+
+          history = [{ title: winner.title, sys: winner.sys }, ...history].slice(0, 5);
+          renderList();
+          fireConfetti();
+          playTone(523.25, 0.12, 'sine', 0.08);
+          setTimeout(() => playTone(659.25, 0.12, 'sine', 0.08), 110);
+          setTimeout(() => playTone(783.99, 0.28, 'sine', 0.08), 220);
+          btn.disabled = false;
+        }
+      }
+      step();
+    }
+
+    function fireConfetti() {
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#38bdf8', '#22c55e', '#fde047', '#f472b6', '#a78bfa', '#fb923c'];
+      const pieces = Array.from({ length: 80 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height * 0.34,
+        vx: (Math.random() - 0.5) * 13,
+        vy: Math.random() * -11 - 3,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 12
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.34;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot * Math.PI / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.restore();
+        });
+        if (++frames < 70) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    function runNightMode() {
+      const minutes = Number(document.getElementById('nightTime').value) || 30;
+      const pool = games.filter(g => !g.played);
+      const result = document.getElementById('nightResult');
+      if (!pool.length) {
+        result.innerHTML = '<strong>No ready games yet</strong><span class="hub-subtitle">Add a game or mark one as ready to get a recommendation.</span>';
+        return;
+      }
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      result.innerHTML = `<strong>${escapeHtml(pick.title)}</strong><span class="badge ${badgeClass(pick.sys)}">${escapeHtml(pick.sys)}</span><p class="hub-subtitle">Picked for your ${minutes}-minute gaming window. Your library does not currently store game-length estimates, so this is a time-themed random pick rather than a guaranteed fit.</p>`;
+      playTone(659, .12, 'sine', .07);
+    }
+
+    function changeCalendarMonth(delta) {
+      calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + delta, 1);
+      renderGamingCalendar();
+    }
+
+    function renderGamingCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      if (!grid) return;
+      const year = calendarDate.getFullYear();
+      const month = calendarDate.getMonth();
+      document.getElementById('calendarMonth').textContent = calendarDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const counts = {};
+      activity.forEach(a => { counts[a.date] = (counts[a.date] || 0) + 1; });
+      const names = ['S','M','T','W','T','F','S'];
+      let html = names.map(n => `<div class="calendar-day-name">${n}</div>`).join('');
+      for (let i = 0; i < firstDay; i++) html += '<div class="calendar-day empty"></div>';
+      for (let day = 1; day <= daysInMonth; day++) {
+        const date = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const count = counts[date] || 0;
+        const today = date === localDateKey() ? 'today' : '';
+        html += `<button class="calendar-day ${count ? 'active' : ''} ${today}" onclick="selectCalendarDay('${date}')" title="${count} session(s)"><span>${day}</span>${count ? `<span class="calendar-dot"></span>` : ''}</button>`;
+      }
+      grid.innerHTML = html;
+      showCalendarDetail(selectedCalendarDay);
+    }
+
+    function selectCalendarDay(date) {
+      selectedCalendarDay = date;
+      showCalendarDetail(date);
+    }
+
+    function showCalendarDetail(date) {
+      const entries = activity.filter(a => a.date === date);
+      const pretty = new Date(date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      const detail = document.getElementById('calendarDetail');
+      if (!detail) return;
+      detail.innerHTML = entries.length
+        ? `<strong>${pretty} · ${entries.length} session${entries.length === 1 ? '' : 's'}</strong><br>${entries.map(a => `${escapeHtml(a.title)} (${escapeHtml(a.sys)})`).join('<br>')}`
+        : `${pretty} · No games logged.`;
+    }
+
+    function renderLeaderboards() {
+      const stats = document.getElementById('leaderboardStats');
+      const list = document.getElementById('leaderboardGames');
+      if (!stats || !list) return;
+      const totalSessions = activity.length;
+      const uniqueDays = new Set(activity.map(a => a.date)).size;
+      const platformCounts = {};
+      const gameCounts = {};
+      activity.forEach(a => {
+        platformCounts[a.sys] = (platformCounts[a.sys] || 0) + 1;
+        gameCounts[a.title] = (gameCounts[a.title] || 0) + 1;
+      });
+      const favoritePlatform = Object.entries(platformCounts).sort((a,b) => b[1]-a[1])[0];
+      const topGames = Object.entries(gameCounts).sort((a,b) => b[1]-a[1]).slice(0, 5);
+      stats.innerHTML = `
+        <div class="leader-card"><div class="leader-label">Logged sessions</div><div class="leader-value">${totalSessions}</div></div>
+        <div class="leader-card"><div class="leader-label">Active days</div><div class="leader-value">${uniqueDays}</div></div>
+        <div class="leader-card"><div class="leader-label">Top platform</div><div class="leader-value" style="font-size:15px">${favoritePlatform ? escapeHtml(favoritePlatform[0]) : '—'}</div></div>
+        <div class="leader-card"><div class="leader-label">Games in library</div><div class="leader-value">${games.length}</div></div>`;
+      list.innerHTML = '<li><strong>Most-played games</strong><span>Sessions</span></li>' + (topGames.length
+        ? topGames.map(([title, count], i) => `<li><span>${i + 1}. ${escapeHtml(title)}</span><span>${count}</span></li>`).join('')
+        : '<li><span>No sessions logged yet</span><span>—</span></li>');
+    }
+
+    function exportGames() {
+      const backup = { games, history, activity, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'game-picker-backup.json';
+      a.click();
+      showToast('Backup exported as JSON', 'success');
+    }
+
+    function importGames(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          const importedGames = Array.isArray(data) ? data : data.games;
+          if (Array.isArray(importedGames)) {
+            games = importedGames
+              .filter(g => g && g.title && g.sys)
+              .map(g => ({
+                title: String(g.title),
+                sys: String(g.sys),
+                played: Boolean(g.played)
+              }));
+            if (!Array.isArray(data)) {
+              history = Array.isArray(data.history) ? data.history : [];
+              activity = Array.isArray(data.activity) ? data.activity : [];
+            }
+            renderList();
+            showToast(`Imported ${games.length} games and gaming history`, 'success');
+          } else {
+            showToast('Invalid JSON format', 'error');
+          }
+        } catch {
+          showToast('Failed to read JSON file', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+// =================================
+// ACCOUNT AND SUPABASE FUNCTIONS
+// =================================
+
+    function toggleAccountForm() {
+    const form = document.getElementById('accountForm');
+
+    if (!form) {
+        alert('Account form not found!');
+        return;
+    }
+
+    if (form.style.display === 'none' ||
+        form.style.display === '') {
+        form.style.display = 'block';
+    } else {
+        form.style.display = 'none';
+    }
+    }
+
+function updateAccountDisplay() {
+    const status = document.getElementById('accountStatus');
+
+    if (status) {
+        status.textContent = currentUser
+            ? 'Logged in: ' + currentUser.email
+            : 'Guest mode — games saved on this device';
+    }
+}
+
+async function signUp() {
+    if (!supabaseClient) { alert('Supabase failed to load. Please refresh and try again.'); return; }
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+
+    if (!email || password.length < 6) {
+        alert('Enter a valid email and password of at least 6 characters.');
+        return;
+    }
+
+    const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: window.location.origin + window.location.pathname }
+    });
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    if (data.session) {
+        await activateAccount(data.user);
+    } else {
+        alert('Account created! Check your email to confirm, then log in.');
+    }
+}
+
+async function signIn() {
+    if (!supabaseClient) { alert('Supabase failed to load. Please refresh and try again.'); return; }
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+
+    const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+        });
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    await activateAccount(data.user);
+}
+
+async function activateAccount(user) {
+    currentUser = user;
+
+    const { data, error } = await supabaseClient
+        .from('game_picker_data')
+        .select('*')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+    if (error) {
+        alert('Cloud loading error: ' + error.message);
+        return;
+    }
+
+    if (data) {
+        if (Array.isArray(data.games)) {
+            games = data.games;
+        } else {
+            games = Array.isArray(data.games?.items) ? data.games.items : [];
+            activity = Array.isArray(data.games?.activity) ? data.games.activity : activity;
+        }
+        history = data.history || [];
+    } else {
+        await uploadCloudData();
+    }
+
+    saveLocalOnly();
+    updateAccountDisplay();
+    renderList();
+}
+
+async function signOut() {
+    if (!supabaseClient) { alert('Supabase failed to load. Please refresh and try again.'); return; }
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    currentUser = null;
+    updateAccountDisplay();
+    alert('You are now in Guest Mode.');
+}
+
+function saveLocalOnly() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activity));
+}
+
+async function uploadCloudData() {
+    if (!currentUser) return;
+
+    const { error } = await supabaseClient
+        .from('game_picker_data')
+        .upsert({
+            user_id: currentUser.id,
+            games: { items: games, activity: activity },
+            history: history,
+            updated_at: new Date().toISOString()
+        });
+
+    if (error) {
+        console.error('Cloud save error:', error);
+    }
+}
+
+function scheduleCloudSave() {
+    if (!currentUser || !authReady) return;
+
+    clearTimeout(cloudSaveTimer);
+
+    cloudSaveTimer = setTimeout(() => {
+        uploadCloudData();
+    }, 700);
+}
+
+async function initializeAccount() {
+    if (!supabaseClient) {
+        updateAccountDisplay();
+        showToast('Cloud account service unavailable. Guest mode is ready.', 'error');
+        return;
+    }
+
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) {
+        updateAccountDisplay();
+        showToast('Could not check account session: ' + error.message, 'error');
+        return;
+    }
+
+    if (data.session) {
+        await activateAccount(data.session.user);
+    } else {
+        updateAccountDisplay();
+    }
+
+    authReady = true;
+}
+
+updateMotionBtn();
+initStarfield();
+renderList();
+initializeAccount();
+</script>
+</body>
+</html>
